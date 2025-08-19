@@ -27,7 +27,8 @@ def root():
 @app.post('/generate')
 def generate(body: Body):
     """
-    Generate a pseudo-random token ID of twenty characters by default. Example POST request body:
+    Generate a pseudo-random token ID of twenty characters by default.
+    Example POST request body:
 
     {
         "length": 20
@@ -35,3 +36,20 @@ def generate(body: Body):
     """
     string = base64.b64encode(os.urandom(64))[:body.length].decode('utf-8')
     return {'token': string}
+
+
+# generate a Pydantic model
+class TokenResponse(BaseModel):
+    token: str
+
+
+class ChecksumRequest(BaseModel):
+    text: str
+
+
+# Create a FastAPI endpoint that accepts a POST request with a JSON body
+# containing a single field called "text" and returns a checksum of the text
+@app.post('/checksum', response_model=TokenResponse)
+def create_checksum(body: ChecksumRequest):
+    checksum = base64.b64encode(os.urandom(64)).decode('utf-8')
+    return TokenResponse(token=checksum)
